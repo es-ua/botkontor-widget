@@ -1,0 +1,111 @@
+# Embed the chat
+
+## The snippet
+
+Copy it from the Botkontor dashboard: your bot → **Embed** → **Widget
+snippet**. Put it once on every page, best right before `</body>`:
+
+```html
+<script src="https://cdn.botkontor.com/v2/chat.js"
+        data-bot-key="bot_xxxxxxxx"
+        async></script>
+```
+
+A round chat button appears in the bottom corner. A click opens the chat in a
+frame above the page; on phones the chat fills the screen and has its own
+close button.
+
+## Options
+
+Set them as attributes of the `<script>` tag.
+
+| Attribute | Values | Default | What it does |
+|---|---|---|---|
+| `data-bot-key` | `bot_…` | — | **Required.** Which bot answers. |
+| `data-position` | `bottom-right`, `bottom-left` | `bottom-right` | Corner of the button. |
+| `data-size` | `default`, `large` | `default` | Chat window 380×540 or 420×620 px. |
+| `data-color` | CSS colour | the bot's colour | Button colour before the bot's theme has loaded. |
+| `data-identity-token` | a JWT | — | The signed-in visitor, see [Signed-in visitors](identity.md). |
+
+Colours, avatar, welcome message and language come from the bot's settings in
+the dashboard: change them there, not in the snippet.
+
+## JavaScript API
+
+The loader defines `window.Botkontor(command, argument)`.
+
+| Call | What it does |
+|---|---|
+| `Botkontor('open')` | Opens the chat, e.g. from your own "Chat with us" button. |
+| `Botkontor('close')` | Closes it. |
+| `Botkontor('identify', token)` | Tells the chat who is signed in ([details](identity.md)). |
+| `Botkontor('reset')` | The visitor signed out: the chat forgets them and starts afresh. |
+
+To call it before the script has loaded (it loads `async`), put this stub
+first; calls wait in a queue and run once the loader is there:
+
+```html
+<script>
+  window.Botkontor = window.Botkontor || function () {
+    (window.Botkontor.q = window.Botkontor.q || []).push(arguments);
+  };
+</script>
+```
+
+Example: your own button.
+
+```html
+<button onclick="Botkontor('open')">Chat with us</button>
+```
+
+## Single-page apps
+
+Include the script once (in the root layout of Next.js, Nuxt, React Router …).
+The loader notices page changes made with `history.pushState` by itself, for
+the page views in the bot's statistics. Do not mount it again on each route.
+
+React / Next.js:
+
+```tsx
+import Script from 'next/script';
+
+export function Chat() {
+  return (
+    <Script
+      src="https://cdn.botkontor.com/v2/chat.js"
+      data-bot-key="bot_xxxxxxxx"
+      strategy="lazyOnload"
+    />
+  );
+}
+```
+
+## Allowed domains
+
+In the bot's settings you can list the domains the chat may run on. With a
+list set, the chat answers only on those domains (and their subdomains). Add
+your staging domain there too while you test.
+
+## Content Security Policy
+
+If your site sends a `Content-Security-Policy` header, allow:
+
+```
+script-src  https://cdn.botkontor.com;
+frame-src   https://*.kontor.bot;
+connect-src https://api.botkontor.com;
+```
+
+## Without a script: the direct link
+
+Every bot also has its own chat page (dashboard → **Embed** → **Direct chat**),
+for a link in a profile, an email or a QR code.
+
+## Privacy
+
+The chat stores the current conversation id in the browser's local storage of
+your site (`bw2_conv_<bot key>`, and `bw2_who_<bot key>` for signed-in
+visitors), so the conversation continues after a reload. It sets no cookies.
+For page statistics it sends the page address without its query string, the
+address the visitor came from (Botkontor keeps only its host), the browser
+language and the screen width.
