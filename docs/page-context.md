@@ -23,6 +23,11 @@ A page the bot has never read is read when the first visitor asks from it.
 That visitor waits a few seconds longer, about 8 at most. From then on the page is
 in the bot's knowledge, for all visitors and on all pages.
 
+While the page is being read, the chat tells the visitor so, in their language
+(German, English, Russian or Ukrainian, otherwise English): "I am reading this
+page for the first time and learning it, so this answer takes a little longer."
+The line disappears when the answer begins. It is not kept in the conversation.
+
 If reading takes longer, the bot answers from what it knows and is told to say
 openly that it does not know the details of this page. The page is there for the
 next question.
