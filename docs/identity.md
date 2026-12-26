@@ -36,7 +36,7 @@ Visitors who are not signed in keep chatting anonymously, as before.
 
 ## 1. Create the identity secret
 
-Botkontor dashboard → your bot → **Embed** → **Signed-in visitors** →
+Botkontor dashboard → your bot → **Where it answers** → **Signed-in visitors** →
 **Create secret**. Only the workspace's owner and admins can manage it.
 
 - One secret per workspace: it works for all the workspace's bots.

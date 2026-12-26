@@ -2,8 +2,8 @@
 
 ## The snippet
 
-Copy it from the Botkontor dashboard: your bot → **Embed** → **Widget
-snippet**. Put it once on every page, best right before `</body>`:
+Copy it from the Botkontor dashboard: your bot → **Where it
+answers** → **Website**. Put it once on every page, best right before `</body>`:
 
 ```html
 <script src="https://cdn.botkontor.com/v2/chat.js"
@@ -25,10 +25,15 @@ Set them as attributes of the `<script>` tag.
 | `data-position` | `bottom-right`, `bottom-left` | `bottom-right` | Corner of the button. |
 | `data-size` | `default`, `large` | `default` | Chat window 380×540 or 420×620 px. |
 | `data-color` | CSS colour | the bot's colour | Button colour before the bot's theme has loaded. |
+| `data-lang` | `de`, `en`, … | the page's `<html lang>` | Language of the greeting, if the bot has one in it. |
 | `data-identity-token` | a JWT | — | The signed-in visitor, see [Signed-in visitors](identity.md). |
 
 Colours, avatar, welcome message and language come from the bot's settings in
 the dashboard: change them there, not in the snippet.
+
+The chat greets in the language of the page if the bot has a greeting in it
+(bot → **Settings → Greeting in other languages**); otherwise the bot's default
+greeting is shown. Set `data-lang` when `<html lang>` says something else.
 
 ## JavaScript API
 
@@ -80,6 +85,14 @@ export function Chat() {
 }
 ```
 
+## The page the visitor is on
+
+The chat tells the bot which page the visitor is writing from: its address
+without the query string, and its `<title>`. So "What does this cost?" on a
+product page is answered about that product. There is nothing to set up. How
+the bot learns the page and which pages it leaves alone:
+[The bot knows the page](page-context.md).
+
 ## Allowed domains
 
 In the bot's settings you can list the domains the chat may run on. With a
@@ -98,14 +111,20 @@ connect-src https://api.botkontor.com;
 
 ## Without a script: the direct link
 
-Every bot also has its own chat page (dashboard → **Embed** → **Direct chat**),
+Every bot also has its own chat page (dashboard → your bot → **Where it answers** → **Direct Chat Page**),
 for a link in a profile, an email or a QR code.
 
 ## Privacy
 
+With a message, the chat sends the address of the page without its query string
+and the page's title; both are kept with the conversation. Do not put personal
+data into page titles or paths.
+
 The chat stores the current conversation id in the browser's local storage of
 your site (`bw2_conv_<bot key>`, and `bw2_who_<bot key>` for signed-in
 visitors), so the conversation continues after a reload. It sets no cookies.
-For page statistics it sends the page address without its query string, the
+For page statistics it sends the page address without its query string (only
+`utm_source`, `utm_medium` and `utm_campaign` go along, and of click ids such as
+`gclid` or `fbclid` only the name of the ad network, never the id), the
 address the visitor came from (Botkontor keeps only its host), the browser
 language and the screen width.

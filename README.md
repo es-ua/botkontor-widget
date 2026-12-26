@@ -11,6 +11,9 @@ developers who put the Botkontor chat on a website.
   your server can tell the chat who is writing. The team then sees the
   customer's name, email and phone, and the conversation continues on any
   device.
+- **[The bot knows the page](docs/page-context.md):** a question on a product
+  page is answered about that product. Which pages the bot reads by itself, and
+  how to write pages it answers well from.
 - **[Examples](examples/):** signing the visitor token in
   [Node.js](examples/node/server.js), [PHP](examples/php/token.php),
   [Python](examples/python/botkontor_token.py) and as a
@@ -18,7 +21,7 @@ developers who put the Botkontor chat on a website.
 
 ## Quick start
 
-1. In the Botkontor dashboard open your bot, tab **Embed**, and copy the
+1. In the Botkontor dashboard open your bot, tab **Where it answers**, and copy the
    **Widget snippet**.
 2. Paste it before `</body>` on every page:
 
@@ -29,7 +32,7 @@ developers who put the Botkontor chat on a website.
    ```
 
 3. Optional: if visitors sign in on your site, create an **identity secret**
-   in the same **Embed** tab and follow [Signed-in visitors](docs/identity.md).
+   in the same tab and follow [Signed-in visitors](docs/identity.md).
 
 ## How it works
 
@@ -42,7 +45,8 @@ your page ──<script>── cdn.botkontor.com/v2/chat.js   (button + frame)
 ```
 
 The chat runs in an iframe on Botkontor's domain: your page's styles and
-scripts cannot break it, and it cannot read your page. The visitor token from
+scripts cannot break it, and it cannot read your page. It is told only the
+page's address (without the query string) and title. The visitor token from
 [Signed-in visitors](docs/identity.md) is passed to the iframe with
 `postMessage`, never in a URL.
 
