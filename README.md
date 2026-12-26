@@ -14,7 +14,9 @@ developers who put the Botkontor chat on a website.
 - **[The bot knows the page](docs/page-context.md):** a question on a product
   page is answered about that product. Which pages the bot reads by itself, and
   how to write pages it answers well from.
-- **[Examples](examples/):** signing the visitor token in
+- **[Your own chat window](docs/chat-api.md):** your design, our answers. One
+  request per message, the answer comes back as a stream. On every plan.
+- **[Examples](examples/):** a [chat of your own](examples/own-chat/index.html); signing the visitor token in
   [Node.js](examples/node/server.js), [PHP](examples/php/token.php),
   [Python](examples/python/botkontor_token.py) and as a
   [WordPress plugin](examples/wordpress/botkontor-chat.php).
@@ -45,8 +47,10 @@ your page ──<script>── cdn.botkontor.com/v2/chat.js   (button + frame)
 ```
 
 The chat runs in an iframe on Botkontor's domain: your page's styles and
-scripts cannot break it, and it cannot read your page. It is told only the
-page's address (without the query string) and title. The visitor token from
+scripts cannot break it, and it cannot read your page. The button script tells it
+the page's address (without the query string) and title, and the visible text of
+the page if the bot's setting **Send the text of the page to the bot** is on
+([details](docs/page-context.md)). The visitor token from
 [Signed-in visitors](docs/identity.md) is passed to the iframe with
 `postMessage`, never in a URL.
 

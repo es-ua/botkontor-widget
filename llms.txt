@@ -6,10 +6,12 @@
 
 - [Embed the chat](docs/embedding.md): `<script src="https://cdn.botkontor.com/v2/chat.js" data-bot-key="bot_…" async></script>`; attributes data-position (bottom-right | bottom-left), data-size (default | large), data-color, data-identity-token; JavaScript API window.Botkontor('open' | 'close' | 'identify' | 'reset') with a queue stub for calls before the script loads; single-page apps; CSP (script-src cdn.botkontor.com, frame-src *.kontor.bot, connect-src api.botkontor.com)
 - [Signed-in visitors](docs/identity.md): identity secret per workspace (dashboard → bot → Embed → Signed-in visitors); JWT HS256 with claims sub (required, ≤128 chars, the site's user id), iat, exp (≤ 24 h after iat, 1 h recommended), optional name, email, phone (E.164); no `type` claim, `iss` not `mapko.net`; hand over with data-identity-token or Botkontor('identify', token); Botkontor('reset') on sign-out; invalid tokens are ignored (visitor stays anonymous)
-- [The bot knows the page](docs/page-context.md): on by itself; the chat sends the page's address (no query string) and title, so "What does this cost?" is answered about that page; an unknown page of a website in the bot's knowledge is read with the first question (up to 8 s), a known one again at most once a day; only pages in the sitemap or linked from the start page, without noindex; single-page apps must change address and document.title
+- [The bot knows the page](docs/page-context.md): the chat sends the page's address (no query string) and title, so "What does this cost?" is answered about that page. Two switches per bot: send the visible text of the page with the question (data-botkontor-page picks the element, data-botkontor-ignore leaves parts out; not stored), and learn new pages; with learning on an unknown page of a website in the bot's knowledge is read with the first question (up to 8 s), a known one again at most once a day; only pages in the sitemap or linked from the start page, without noindex; single-page apps must change address and document.title
+- [Your own chat window](docs/chat-api.md): POST https://api.botkontor.com/api/widget/chat with X-Bot-Key and {message, conversationId, language, page: {url, title, text}, identityToken}; Server-Sent Events `data: {chunk | status | handover | done | error}`; GET /api/widget/poll and /history while a person answers; every plan; 15 messages a minute per address, call it from the browser
 
 ## Examples
 
+- [Own chat window](examples/own-chat/index.html): one HTML file, no library
 - [Node.js / Express](examples/node/server.js): jsonwebtoken
 - [PHP](examples/php/token.php): plain PHP, no library
 - [Python](examples/python/botkontor_token.py): PyJWT, Django and Flask views

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Winter tyre change</title>
+    <style>
+      body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+      #log p { white-space: pre-line; overflow-wrap: anywhere; }
+      #log .me { text-align: right; font-weight: 600; }
+      form { display: flex; gap: 0.5rem; }
+      input { flex: 1; min-width: 0; font: inherit; padding: 0.6rem; }
+      button { font: inherit; padding: 0.6rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Winter tyre change</h1>
+      <p>From €49 for four wheels, about 40 minutes. Storage until spring: €35.</p>
+    </main>
+
+    <section aria-label="Chat">
+      <div id="log" role="log"></div>
+      <form id="form">
+        <input id="text" aria-label="Your question" placeholder="Your question" maxlength="4000" required />
+        <button>Send</button>
+      </form>
+      <small>An AI answers.</small>
+    </section>
+
+    <script>
+      const API = 'https://api.botkontor.com/api/widget';
+      const headers = { 'Content-Type': 'application/json', 'X-Bot-Key': 'bot_xxxxxxxx' }; // the key of your bot
+
+      let conversationId;
+      let seen = 0; // messages we already have, for poll
+      let timer;
+
+      const log = document.getElementById('log');
+      const add = (text, who = '') => {
+        const p = document.createElement('p');
+        p.className = who;
+        p.textContent = text; // never innerHTML: the text is not yours
+        log.append(p);
+        return p;
+      };
+
+      async function ask(message) {
+        add(message, 'me');
+        const line = add('…');
+        let answer = '';
+        const res = await fetch(`${API}/chat`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            message,
+            conversationId,
+            language: navigator.language,
+            page: {
+              url: location.origin + location.pathname,
+              title: document.title,
+              text: document.querySelector('main').innerText.slice(0, 8000),
+            },
+          }),
+        });
+        if (!res.ok) throw new Error(`Botkontor: ${res.status}`);
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        for (let rest = ''; ; ) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const lines = (rest + value).split('\n');
+          rest = lines.pop();
+          for (const raw of lines) {
+            if (!raw.startsWith('data:')) continue;
+            const data = JSON.parse(raw.slice(5));
+            if (data.conversationId) conversationId = data.conversationId;
+            if (data.error) line.textContent = data.message || 'The chat is not available right now.';
+            if (data.status === 'reading_page') line.textContent = data.message;
+            if (data.chunk) line.textContent = answer += data.chunk;
+            if (data.handover) {
+              seen = data.totalMessages;
+              if (!answer) line.textContent = 'A person from our team will answer here.';
+              wait();
+            }
+          }
+        }
+        // The bot may have called a person during its answer.
+        if (answer) {
+          const now = await (await fetch(`${API}/history?conversationId=${conversationId}`, { headers })).json();
+          seen = now.totalMessages ?? 0;
+          if (now.handoverStatus === 'handover_pending' || now.handoverStatus === 'handover_active') wait();
+        }
+      }
+
+      function wait() {
+        clearInterval(timer);
+        timer = setInterval(poll, 4000);
+      }
+
+      /** While a person of the team has the conversation. */
+      async function poll() {
+        const res = await fetch(`${API}/poll?conversationId=${conversationId}&sinceIndex=${seen}`, { headers });
+        if (!res.ok) return;
+        const { messages, handoverStatus, totalMessages } = await res.json();
+        seen = totalMessages ?? seen;
+        for (const m of messages) if (m.role !== 'user') add(m.operatorName ? `${m.operatorName}: ${m.content}` : m.content);
+        if (handoverStatus === 'bot' || handoverStatus === 'handover_closed') clearInterval(timer);
+      }
+
+      document.getElementById('form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const field = document.getElementById('text');
+        ask(field.value).catch(() => add('The chat is not available right now.'));
+        field.value = '';
+      });
+    </script>
+  </body>
+</html>

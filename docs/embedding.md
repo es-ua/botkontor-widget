@@ -35,6 +35,11 @@ The chat greets in the language of the page if the bot has a greeting in it
 (bot → **Settings → Greeting in other languages**); otherwise the bot's default
 greeting is shown. Set `data-lang` when `<html lang>` says something else.
 
+To let the bot read the text of the page, switch it on in the dashboard; the
+attributes `data-botkontor-page` and `data-botkontor-ignore` on your own elements
+say what it reads ([details](page-context.md)). For a chat in your own design see
+[Your own chat window](chat-api.md).
+
 ## JavaScript API
 
 The loader defines `window.Botkontor(command, argument)`.
