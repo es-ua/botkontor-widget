@@ -11,9 +11,9 @@ answers** → **Website**. Put it once on every page, best right before `</body>
         async></script>
 ```
 
-A round chat button appears in the bottom corner. A click opens the chat in a
-frame above the page; on phones the chat fills the screen and has its own
-close button.
+A chat button appears in the bottom corner. A click opens the chat in a frame
+above the page and hides the button; on phones the chat fills the screen. The
+chat has its own close button.
 
 ## Options
 
@@ -23,13 +23,15 @@ Set them as attributes of the `<script>` tag.
 |---|---|---|---|
 | `data-bot-key` | `bot_…` | — | **Required.** Which bot answers. |
 | `data-position` | `bottom-right`, `bottom-left` | `bottom-right` | Corner of the button. |
-| `data-size` | `default`, `large` | `default` | Chat window 380×540 or 420×620 px. |
+| `data-size` | `default`, `large` | `default` | Chat window 400×680 or 440×760 px, never higher than the page. |
 | `data-color` | CSS colour | the bot's colour | Button colour before the bot's theme has loaded. |
 | `data-lang` | `de`, `en`, … | the page's `<html lang>` | Language of the greeting, if the bot has one in it. |
 | `data-identity-token` | a JWT | — | The signed-in visitor, see [Signed-in visitors](identity.md). |
 
 Colours, avatar, welcome message and language come from the bot's settings in
-the dashboard: change them there, not in the snippet.
+the dashboard: change them there, not in the snippet. So do the look of the
+window and of the button (bot → **Settings → Look of the chat**): three windows
+and four buttons, in any combination.
 
 The chat greets in the language of the page if the bot has a greeting in it
 (bot → **Settings → Greeting in other languages**); otherwise the bot's default
@@ -112,7 +114,11 @@ If your site sends a `Content-Security-Policy` header, allow:
 script-src  https://cdn.botkontor.com;
 frame-src   https://*.kontor.bot;
 connect-src https://api.botkontor.com;
+img-src     https://api.botkontor.com https://app.botkontor.com;
 ```
+
+`img-src` is for the bot's photo on the button. Without it the button shows a
+chat sign instead.
 
 ## Without a script: the direct link
 
